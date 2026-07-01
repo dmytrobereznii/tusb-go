@@ -10,6 +10,8 @@ import (
 	"sync"
 	"syscall"
 	"time"
+
+	"github.com/dmytrobereznii/tusb-go/internal/api"
 )
 
 func main() {
@@ -69,11 +71,5 @@ func newServer() http.Handler {
 }
 
 func addRoutes(mux *http.ServeMux) {
-	mux.HandleFunc("/api/v1/healthz", handleHealthz())
-}
-
-func handleHealthz() http.HandlerFunc {
-	return func(w http.ResponseWriter, r *http.Request) {
-		w.WriteHeader(http.StatusOK)
-	}
+	mux.HandleFunc("/api/v1/healthz", api.HandleHealthz())
 }
