@@ -12,6 +12,7 @@ import (
 	"time"
 
 	"github.com/dmytrobereznii/tusb-go/internal/api"
+	"github.com/dmytrobereznii/tusb-go/internal/middleware"
 )
 
 func main() {
@@ -66,7 +67,7 @@ func newServer() http.Handler {
 	mux := http.NewServeMux()
 	addRoutes(mux)
 	var handler http.Handler = mux
-	// middleware will be applied here
+	handler = middleware.WithTusHeaders(handler)
 	return handler
 }
 
