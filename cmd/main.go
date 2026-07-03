@@ -71,5 +71,7 @@ func newServer() http.Handler {
 }
 
 func addRoutes(mux *http.ServeMux) {
-	mux.HandleFunc("/api/v1/healthz", api.HandleHealthz())
+	mux.HandleFunc("GET /api/v1/healthz", api.HandleHealthz())
+	mux.HandleFunc("PUT /api/v1/files", api.HandleUpload())
+	mux.HandleFunc("GET /api/v1/files/{location}", api.HandleDownload())
 }
