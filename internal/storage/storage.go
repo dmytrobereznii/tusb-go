@@ -15,7 +15,7 @@ var (
 
 func Write(src io.ReadCloser) (string, error) {
 	l := uuid.New().String()
-	path := fmt.Sprintf("storage/tmp/%s", l)
+	path := getPath(l)
 
 	dst, err := os.Create(path)
 	if err != nil {
@@ -31,7 +31,7 @@ func Write(src io.ReadCloser) (string, error) {
 }
 
 func Read(w io.Writer, l string) error {
-	f, err := os.Open(fmt.Sprintf("storage/tmp/%s", l))
+	f, err := os.Open(getPath(l))
 	if err != nil {
 		return err
 	}
@@ -45,7 +45,7 @@ func Read(w io.Writer, l string) error {
 }
 
 func Exists(l string) error {
-	path := fmt.Sprintf("storage/tmp/%s", l)
+	path := getPath(l)
 
 	if _, err := os.Stat(path); errors.Is(err, os.ErrNotExist) {
 		return FileNotFound
@@ -54,6 +54,10 @@ func Exists(l string) error {
 	}
 
 	return nil
+}
+
+func getPath(l string) string {
+	return fmt.Sprintf("storage/tmp/%s", l)
 }
 
 func stream(dst io.Writer, src io.ReadCloser) (err error) {
