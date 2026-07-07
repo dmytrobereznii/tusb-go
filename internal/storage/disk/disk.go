@@ -1,24 +1,28 @@
-package storage
+package disk
 
 import (
 	"errors"
-	"fmt"
 	"io"
 	"os"
+	"path/filepath"
 
 	"github.com/dmytrobereznii/tusb-go/internal/api"
 	"github.com/google/uuid"
 )
 
-type Storage struct{}
-
-func NewStorage() *Storage {
-	return &Storage{}
+type Storage struct {
+	root string
 }
 
-func (storage *Storage) Write(src io.ReadCloser) (l string, err error) {
+func NewStorage(root string) *Storage {
+	return &Storage{
+		root: filepath.Clean(root),
+	}
+}
+
+func (s *Storage) Write(src io.ReadCloser) (l string, err error) {
 	l = uuid.New().String()
-	path := getPath(l)
+	path := s.getPath(l)
 
 	dst, err := os.Create(path)
 	if err != nil {
@@ -33,8 +37,8 @@ func (storage *Storage) Write(src io.ReadCloser) (l string, err error) {
 	return l, nil
 }
 
-func (storage *Storage) Read(w io.Writer, l string) error {
-	f, err := os.Open(getPath(l))
+func (s *Storage) Read(w io.Writer, l string) error {
+	f, err := os.Open(s.getPath(l))
 	if err != nil {
 		return err
 	}
@@ -47,8 +51,8 @@ func (storage *Storage) Read(w io.Writer, l string) error {
 	return nil
 }
 
-func (storage *Storage) Exists(l string) (bool, error) {
-	path := getPath(l)
+func (s *Storage) Exists(l string) (bool, error) {
+	path := s.getPath(l)
 
 	if _, err := os.Stat(path); errors.Is(err, os.ErrNotExist) {
 		return false, api.FileNotFound
@@ -59,8 +63,8 @@ func (storage *Storage) Exists(l string) (bool, error) {
 	return true, nil
 }
 
-func getPath(l string) string {
-	return fmt.Sprintf("storage/tmp/%s", l)
+func (s *Storage) getPath(l string) string {
+	return filepath.Join(s.root, l)
 }
 
 func streamToFile(dst io.WriteCloser, src io.ReadCloser) (err error) {

@@ -9,6 +9,15 @@ vet: fmt
 run: vet
 	 go run ./cmd
 
+run-disk:
+	STORAGE_DRIVER=disk $(MAKE) run
+
+run-stub:
+	 $(MAKE) run
+
+run-gcs:
+	STORAGE_DRIVER=gcs $(MAKE) run
+
 port:
 	lsof -ti:8080 | xargs kill
 

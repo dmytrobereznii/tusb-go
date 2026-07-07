@@ -13,7 +13,8 @@ import (
 
 	"github.com/dmytrobereznii/tusb-go/internal/api"
 	"github.com/dmytrobereznii/tusb-go/internal/middleware"
-	"github.com/dmytrobereznii/tusb-go/internal/storage"
+	"github.com/dmytrobereznii/tusb-go/internal/storage/disk"
+	"github.com/dmytrobereznii/tusb-go/internal/storage/stub"
 )
 
 func main() {
@@ -29,7 +30,17 @@ func run(ctx context.Context) error {
 
 	ch := make(chan error, 1)
 
-	h := api.NewHandler(storage.NewStorage())
+	var storage api.Storage
+	switch os.Getenv("STORAGE_DRIVER") {
+	case "disk":
+		storage = disk.NewStorage("storage/tmp/")
+	case "gcs":
+		return fmt.Errorf("gcs not configured")
+	default:
+		storage = stub.NewStorage()
+	}
+
+	h := api.NewHandler(storage)
 	httpServer := &http.Server{Addr: ":8080", Handler: newServer(h)}
 
 	go func() {
@@ -47,7 +58,7 @@ func run(ctx context.Context) error {
 		shutdownCtx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 		defer cancel()
 		if err := httpServer.Shutdown(shutdownCtx); err != nil {
-			fmt.Fprintf(os.Stderr, "error shutting down: %s\n", err)
+			fmt.Fprintf(os.Stderr, "error shutting down: %storage\n", err)
 		}
 	}()
 
