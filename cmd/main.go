@@ -13,6 +13,7 @@ import (
 
 	"github.com/dmytrobereznii/tusb-go/internal/api"
 	"github.com/dmytrobereznii/tusb-go/internal/middleware"
+	"github.com/dmytrobereznii/tusb-go/internal/storage"
 )
 
 func main() {
@@ -28,7 +29,8 @@ func run(ctx context.Context) error {
 
 	ch := make(chan error, 1)
 
-	httpServer := &http.Server{Addr: ":8080", Handler: newServer()}
+	h := api.NewHandler(storage.NewStorage())
+	httpServer := &http.Server{Addr: ":8080", Handler: newServer(h)}
 
 	go func() {
 		if err := httpServer.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
@@ -63,16 +65,16 @@ func run(ctx context.Context) error {
 	return runErr
 }
 
-func newServer() http.Handler {
+func newServer(h *api.Handler) http.Handler {
 	mux := http.NewServeMux()
-	addRoutes(mux)
+	addRoutes(mux, h)
 	var handler http.Handler = mux
 	handler = middleware.WithTusHeaders(handler)
 	return handler
 }
 
-func addRoutes(mux *http.ServeMux) {
-	mux.HandleFunc("GET /api/v1/healthz", api.HandleHealthz())
-	mux.HandleFunc("PUT /api/v1/files", api.HandleUpload())
-	mux.HandleFunc("GET /api/v1/files/{location}", api.HandleDownload())
+func addRoutes(mux *http.ServeMux, h *api.Handler) {
+	mux.HandleFunc("GET /api/v1/healthz", h.HandleHealthz)
+	mux.HandleFunc("PUT /api/v1/files", h.HandleUpload)
+	mux.HandleFunc("GET /api/v1/files/{location}", h.HandleDownload)
 }

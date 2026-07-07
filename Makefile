@@ -7,7 +7,10 @@ vet: fmt
 	go vet ./...
 
 run: vet
-	go run ./cmd
+	 go run ./cmd
+
+port:
+	lsof -ti:8080 | xargs kill
 
 test:
 	go test -race -v ./... -timeout 10s
