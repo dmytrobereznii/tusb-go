@@ -6,11 +6,8 @@ import (
 	"io"
 	"os"
 
+	"github.com/dmytrobereznii/tusb-go/internal/api"
 	"github.com/google/uuid"
-)
-
-var (
-	FileNotFound = errors.New("file not found")
 )
 
 type Storage struct{}
@@ -54,7 +51,7 @@ func (storage *Storage) Exists(l string) (bool, error) {
 	path := getPath(l)
 
 	if _, err := os.Stat(path); errors.Is(err, os.ErrNotExist) {
-		return false, FileNotFound
+		return false, api.FileNotFound
 	} else if err != nil {
 		return false, err
 	}

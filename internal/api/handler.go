@@ -1,6 +1,7 @@
 package api
 
 import (
+	"errors"
 	"io"
 )
 
@@ -9,6 +10,10 @@ type Storage interface {
 	Read(w io.Writer, l string) error
 	Exists(l string) (bool, error)
 }
+
+var (
+	FileNotFound = errors.New("file not found")
+)
 
 type Handler struct {
 	storage Storage
